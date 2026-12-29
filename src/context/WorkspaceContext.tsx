@@ -144,23 +144,45 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     const raw = Number(localStorage.getItem(DAILY_LIMIT_KEY));
     return Number.isFinite(raw) && raw >= 4 && raw <= 12 ? raw : 8;
   });
+  const stripPrebuiltOnce = <T extends { id: string }>(
+    name: string,
+    seedFactory: () => T[],
+    prebuiltIds: string[]
+  ): T[] => {
+    const list = readStoredList(key(name), seedFactory);
+    const flag = `workspace_prebuilt_${name}_cleared_v1`;
+    if (!localStorage.getItem(flag)) {
+      const prebuilt = new Set(prebuiltIds);
+      const cleaned = list.filter((item) => !prebuilt.has(item.id));
+      writeStoredList(key(name), cleaned);
+      localStorage.setItem(flag, '1');
+      return cleaned;
+    }
+    return list;
+  };
+
   const [routines, setRoutines] = useState<Routine[]>(() =>
-    readStoredList(key('routines'), () => seedRoutines(ownerId))
+    stripPrebuiltOnce('routines', () => seedRoutines(ownerId), ['rt1', 'rt2', 'rt3'])
   );
   const [studyActivities, setStudyActivities] = useState<StudyActivity[]>(() =>
-    readStoredList(key('study'), () => seedStudyActivities(ownerId))
+    stripPrebuiltOnce('study', () => seedStudyActivities(ownerId), ['sa1', 'sa2', 'sa3'])
   );
   const [responsibilities, setResponsibilities] = useState<Responsibility[]>(() =>
-    readStoredList(key('responsibilities'), () => seedResponsibilities(ownerId))
+    stripPrebuiltOnce('responsibilities', () => seedResponsibilities(ownerId), [
+      'resp1',
+      'resp2',
+      'resp3',
+      'resp4',
+    ])
   );
   const [reminders, setReminders] = useState<Reminder[]>(() =>
-    readStoredList(key('reminders'), () => seedReminders(ownerId))
+    stripPrebuiltOnce('reminders', () => seedReminders(ownerId), ['rm1', 'rm2', 'rm3'])
   );
   const [habits, setHabits] = useState<Habit[]>(() =>
-    readStoredList(key('habits'), () => seedHabits(ownerId))
+    stripPrebuiltOnce('habits', () => seedHabits(ownerId), ['h1', 'h2', 'h3', 'h4'])
   );
   const [goals, setGoals] = useState<Goal[]>(() =>
-    readStoredList(key('goals'), () => seedGoals(ownerId))
+    stripPrebuiltOnce('goals', () => seedGoals(ownerId), ['g1', 'g2', 'g3'])
   );
   const [notes, setNotes] = useState<Note[]>([]);
   const [notesLoading, setNotesLoading] = useState<boolean>(true);

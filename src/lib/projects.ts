@@ -1,5 +1,4 @@
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { sampleTasks } from '@/data/samples';
 import type { Project, ProjectInput, ProjectPriority, ProjectStatus } from '@/types';
 
 export const PROJECT_COLORS = [
@@ -62,7 +61,6 @@ interface SupabaseProjectRow {
 }
 
 function mapRowToProject(row: SupabaseProjectRow): Project {
-  const relatedTasks = sampleTasks.filter((t) => t.projectId === row.id);
   return {
     id: row.id,
     userId: row.user_id,
@@ -75,8 +73,8 @@ function mapRowToProject(row: SupabaseProjectRow): Project {
     progress: row.progress ?? 0,
     dueDate: row.due_date ?? '',
     taskCount: {
-      done: relatedTasks.filter((t) => t.done).length,
-      total: relatedTasks.length,
+      done: 0,
+      total: 0,
     },
     createdAt: row.created_at,
     updatedAt: row.updated_at,

@@ -18,7 +18,7 @@ import { StatCard } from '@/components/ui/StatCard';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
-import { sampleActivity, sampleChat } from '@/data/samples';
+import { sampleChat } from '@/data/samples';
 import { useProjects } from '@/context/ProjectsContext';
 import { useWorkspace } from '@/context/WorkspaceContext';
 import { toISODate } from '@/lib/workspaceData';
@@ -32,13 +32,40 @@ const activityIcons = {
 
 export function DashboardPage() {
   const { projects } = useProjects();
-  const { tasks, habits } = useWorkspace();
+  const { tasks, habits, notes, goals } = useWorkspace();
   const today = toISODate(new Date());
   const todayTasks = tasks.filter((t) => t.dueDate === today && !t.done);
   const activeProjects = projects.filter((p) => p.status === 'active');
   const doneCount = tasks.filter((t) => t.done).length;
   const highDueToday = todayTasks.filter((t) => t.priority === 'high').length;
   const bestStreak = habits.reduce((max, h) => Math.max(max, h.streak), 0);
+
+  const recentActivity = [
+    ...tasks
+      .filter((t) => t.done)
+      .slice(0, 2)
+      .map((t) => ({
+        id: `task-${t.id}`,
+        icon: 'check' as const,
+        text: `Completed "${t.title}"`,
+        time: 'Task done',
+      })),
+    ...notes.slice(0, 2).map((n) => ({
+      id: `note-${n.id}`,
+      icon: 'note' as const,
+      text: `Note "${n.title}"`,
+      time: n.category || 'Note',
+    })),
+    ...goals
+      .filter((g) => g.status === 'achieved')
+      .slice(0, 1)
+      .map((g) => ({
+        id: `goal-${g.id}`,
+        icon: 'target' as const,
+        text: `Achieved goal "${g.title}"`,
+        time: 'Goal achieved',
+      })),
+  ].slice(0, 4);
 
   return (
     <div className="animate-fade-up">
@@ -102,22 +129,28 @@ export function DashboardPage() {
 
         <Card className="p-6">
           <h2 className="mb-5 font-display text-lg font-semibold text-ink">Recent activity</h2>
-          <ul className="space-y-4">
-            {sampleActivity.map((item) => {
-              const Icon = activityIcons[item.icon];
-              return (
-                <li key={item.id} className="flex gap-3">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/12 text-accent">
-                    <Icon size={14} />
-                  </span>
-                  <div>
-                    <p className="text-sm leading-snug text-ink">{item.text}</p>
-                    <p className="mt-0.5 text-xs text-ink-faint">{item.time}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          {recentActivity.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-white/[0.08] px-4 py-8 text-center text-sm text-ink-faint">
+              No recent activity yet. Create a project, task, note, or goal to see updates here.
+            </p>
+          ) : (
+            <ul className="space-y-4">
+              {recentActivity.map((item) => {
+                const Icon = activityIcons[item.icon];
+                return (
+                  <li key={item.id} className="flex gap-3">
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/12 text-accent">
+                      <Icon size={14} />
+                    </span>
+                    <div>
+                      <p className="text-sm leading-snug text-ink">{item.text}</p>
+                      <p className="mt-0.5 text-xs text-ink-faint">{item.time}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </Card>
       </div>
 

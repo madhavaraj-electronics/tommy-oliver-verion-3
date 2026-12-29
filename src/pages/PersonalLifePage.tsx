@@ -16,6 +16,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { EmptyState } from '@/components/ui/EmptyState';
 import {
   HabitModal,
   ReminderModal,
@@ -153,7 +154,24 @@ export function PersonalLifePage() {
       </div>
 
       {/* Routines */}
-      {tab === 'routines' && (
+      {tab === 'routines' &&
+        (routines.length === 0 ? (
+          <EmptyState
+            icon={Sunrise}
+            title="No routines yet"
+            description="Create morning, afternoon, or evening routines with checkable steps."
+            action={
+              <button
+                type="button"
+                onClick={openAddForCurrentTab}
+                className="flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-navy-deep shadow-glow"
+              >
+                <Plus size={16} />
+                New routine
+              </button>
+            }
+          />
+        ) : (
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {routines.map((routine) => {
             const doneCount = routine.steps.filter((s) => s.done).length;
@@ -230,10 +248,27 @@ export function PersonalLifePage() {
             );
           })}
         </div>
-      )}
+        ))}
 
       {/* Study Activities */}
-      {tab === 'study' && (
+      {tab === 'study' &&
+        (studyActivities.length === 0 ? (
+          <EmptyState
+            icon={BookOpen}
+            title="No study activities yet"
+            description="Track subjects, topics, and study minutes to stay consistent."
+            action={
+              <button
+                type="button"
+                onClick={openAddForCurrentTab}
+                className="flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-navy-deep shadow-glow"
+              >
+                <Plus size={16} />
+                New study item
+              </button>
+            }
+          />
+        ) : (
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {studyActivities.map((item) => {
             const pct = Math.min(100, Math.round((item.minutesDone / Math.max(1, item.minutesTarget)) * 100));
@@ -306,10 +341,27 @@ export function PersonalLifePage() {
             );
           })}
         </div>
-      )}
+        ))}
 
       {/* Responsibilities */}
-      {tab === 'responsibilities' && (
+      {tab === 'responsibilities' &&
+        (responsibilities.length === 0 ? (
+          <EmptyState
+            icon={ClipboardList}
+            title="No responsibilities yet"
+            description="Add recurring or one-time personal duties like bills, chores, and check-ins."
+            action={
+              <button
+                type="button"
+                onClick={openAddForCurrentTab}
+                className="flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-navy-deep shadow-glow"
+              >
+                <Plus size={16} />
+                New responsibility
+              </button>
+            }
+          />
+        ) : (
         <Card className="divide-y divide-white/[0.06] overflow-hidden">
           {responsibilities.map((item) => {
             const isOverdue = !item.done && item.nextDue && item.nextDue < today;
@@ -363,10 +415,27 @@ export function PersonalLifePage() {
             );
           })}
         </Card>
-      )}
+        ))}
 
       {/* Reminders */}
-      {tab === 'reminders' && (
+      {tab === 'reminders' &&
+        (reminders.length === 0 ? (
+          <EmptyState
+            icon={Bell}
+            title="No reminders yet"
+            description="Add dated reminders with AM/PM times so nothing slips through."
+            action={
+              <button
+                type="button"
+                onClick={openAddForCurrentTab}
+                className="flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-navy-deep shadow-glow"
+              >
+                <Plus size={16} />
+                New reminder
+              </button>
+            }
+          />
+        ) : (
         <Card className="divide-y divide-white/[0.06] overflow-hidden">
           {[...reminders]
             .sort((a, b) => Number(a.completed) - Number(b.completed) || a.date.localeCompare(b.date))
@@ -413,10 +482,27 @@ export function PersonalLifePage() {
               );
             })}
         </Card>
-      )}
+        ))}
 
       {/* Habits */}
-      {tab === 'habits' && (
+      {tab === 'habits' &&
+        (habits.length === 0 ? (
+          <EmptyState
+            icon={Flame}
+            title="No habits yet"
+            description="Add daily habits to track streaks and weekly consistency."
+            action={
+              <button
+                type="button"
+                onClick={openAddForCurrentTab}
+                className="flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-navy-deep shadow-glow"
+              >
+                <Plus size={16} />
+                New habit
+              </button>
+            }
+          />
+        ) : (
         <Card className="divide-y divide-white/[0.06] overflow-hidden">
           {habits.map((habit) => (
             <div key={habit.id} className="flex flex-wrap items-center gap-4 px-4 py-4 sm:px-5">
@@ -467,7 +553,7 @@ export function PersonalLifePage() {
             </div>
           ))}
         </Card>
-      )}
+        ))}
 
       <RoutineModal
         open={routineModal.open}

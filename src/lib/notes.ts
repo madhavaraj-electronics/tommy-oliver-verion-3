@@ -14,6 +14,8 @@ export const NOTE_CATEGORIES = [
 ];
 
 const LOCAL_NOTES_PREFIX = 'workspace_notes_';
+const PREBUILT_NOTE_IDS = new Set(['n1', 'n2', 'n3']);
+const NOTES_CLEANUP_KEY = 'workspace_prebuilt_notes_cleared_v1';
 
 type BadgeTone = 'accent' | 'blue' | 'amber' | 'pink' | 'green' | 'neutral';
 
@@ -72,11 +74,12 @@ function readLocalNotes(ownerId: string): Note[] {
   const raw = localStorage.getItem(key);
   if (!raw) {
     localStorage.setItem(key, JSON.stringify([]));
+    localStorage.setItem(NOTES_CLEANUP_KEY, '1');
     return [];
   }
   try {
     const parsed = JSON.parse(raw) as Note[];
-    return parsed
+    let owned = parsed
       .filter((n) => !n.userId || n.userId === ownerId)
       .map((n) => {
         const category = n.category || n.tag || 'General';
@@ -89,6 +92,12 @@ function readLocalNotes(ownerId: string): Note[] {
           pinned: Boolean(n.pinned),
         };
       });
+    if (!localStorage.getItem(NOTES_CLEANUP_KEY)) {
+      owned = owned.filter((n) => !PREBUILT_NOTE_IDS.has(n.id));
+      localStorage.setItem(key, JSON.stringify(owned));
+      localStorage.setItem(NOTES_CLEANUP_KEY, '1');
+    }
+    return owned;
   } catch {
     return [];
   }
