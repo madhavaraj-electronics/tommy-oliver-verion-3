@@ -1,10 +1,19 @@
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { ChevronLeft, Sparkles, Zap } from 'lucide-react';
+import { ChevronLeft, LogIn, Sparkles, Zap } from 'lucide-react';
 import { navItems } from '@/components/layout/navigation';
+import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
 
 function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  const { user, displayName, email, openAccountModal } = useAuth();
+  const initials = (displayName || email || '?')
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join('');
+
   return (
     <aside
       className={cn(
@@ -66,6 +75,36 @@ function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => 
       )}
 
       <button
+        type="button"
+        onClick={() => openAccountModal(user ? 'signin' : 'signup')}
+        title={collapsed ? (user ? `${displayName} (${email})` : 'Sign in') : undefined}
+        className={cn(
+          'mx-3 mb-2.5 flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-left transition-colors hover:border-accent/35 hover:bg-white/[0.06]',
+          collapsed && 'justify-center px-0'
+        )}
+      >
+        {user ? (
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-[11px] font-semibold text-accent">
+            {initials || 'U'}
+          </span>
+        ) : (
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
+            <LogIn size={14} />
+          </span>
+        )}
+        {!collapsed && (
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-semibold text-ink">
+              {user ? displayName : 'Sign in'}
+            </p>
+            <p className="truncate text-[11px] text-ink-faint">
+              {user ? email : 'Save with email'}
+            </p>
+          </div>
+        )}
+      </button>
+
+      <button
         onClick={onToggle}
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         className="mb-4 mx-3 flex h-9 items-center justify-center gap-2 rounded-xl border border-white/[0.08] text-xs font-medium text-ink-faint transition-colors hover:border-accent/30 hover:text-accent"
@@ -81,14 +120,31 @@ function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => 
 }
 
 function MobileTopBar() {
+  const { user, displayName, openAccountModal } = useAuth();
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-white/[0.06] bg-navy-deep/85 px-4 backdrop-blur-xl lg:hidden">
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/15 text-accent">
-        <Zap size={16} />
-      </span>
-      <span className="font-display text-base font-semibold tracking-tight text-ink">
-        Tommy&nbsp;Oliver
-      </span>
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-white/[0.06] bg-navy-deep/85 px-4 backdrop-blur-xl lg:hidden">
+      <div className="flex items-center gap-3">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/15 text-accent">
+          <Zap size={16} />
+        </span>
+        <span className="font-display text-base font-semibold tracking-tight text-ink">
+          Tommy&nbsp;Oliver
+        </span>
+      </div>
+      <button
+        type="button"
+        onClick={() => openAccountModal(user ? 'signin' : 'signup')}
+        className="flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-ink hover:border-accent/40 hover:text-accent"
+      >
+        {user ? (
+          <span className="max-w-[110px] truncate">{displayName}</span>
+        ) : (
+          <>
+            <LogIn size={13} />
+            Sign in
+          </>
+        )}
+      </button>
     </header>
   );
 }

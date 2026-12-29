@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { useAuth } from '@/context/AuthContext';
 import {
   createNoteRecord,
   deleteNoteRecord,
@@ -113,6 +114,7 @@ interface WorkspaceContextValue {
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const { userId } = useAuth();
   const ownerId = useMemo(() => getWorkspaceOwnerId(), []);
   const key = useCallback((name: string) => `workspace_${name}_${ownerId}`, [ownerId]);
 
@@ -207,7 +209,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [userId]);
 
   const persist = useCallback(
     <T,>(name: string, setter: React.Dispatch<React.SetStateAction<T[]>>, updater: (prev: T[]) => T[]) => {

@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react';
-import { Bell, Globe, Moon, Palette, Shield } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Bell, Globe, LogIn, LogOut, Mail, Moon, Palette, Shield } from 'lucide-react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
+import { useAuth } from '@/context/AuthContext';
 
 function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   return (
@@ -48,41 +49,52 @@ function SettingRow({
   );
 }
 
-const PROFILE_STORAGE_KEY = 'workspace_display_name';
-
 export function SettingsPage() {
-  const [displayName, setDisplayName] = useState(
-    () => localStorage.getItem(PROFILE_STORAGE_KEY) || 'Tommy Oliver'
-  );
+  const {
+    user,
+    displayName: authName,
+    email,
+    timezone,
+    isSupabaseConfigured,
+    openAccountModal,
+    signOut,
+    updateDisplayName,
+  } = useAuth();
+
+  const [displayName, setDisplayName] = useState(authName);
   const [profileSaved, setProfileSaved] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
   const [notifications, setNotifications] = useState(true);
   const [weeklyDigest, setWeeklyDigest] = useState(false);
   const [aiMemory, setAiMemory] = useState(true);
 
-  const saveProfile = (e: FormEvent) => {
+  useEffect(() => {
+    setDisplayName(authName);
+  }, [authName]);
+
+  const saveProfile = async (e: FormEvent) => {
     e.preventDefault();
-    const trimmed = displayName.trim() || 'Tommy Oliver';
-    localStorage.setItem(PROFILE_STORAGE_KEY, trimmed);
-    setDisplayName(trimmed);
-    setProfileSaved(true);
+    setProfileSaved(false);
+    setProfileError(null);
+    const res = await updateDisplayName(displayName);
+    if (res.error) setProfileError(res.error);
+    else setProfileSaved(true);
   };
 
-  const initials = (displayName || '?')
+  const initials = (displayName || email || '?')
     .split(/[\s@.]+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
     .join('');
 
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-
   const inputClass =
     'rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-accent/40 focus:outline-none';
 
   return (
     <div className="animate-fade-up">
-      <PageHeader title="Settings" subtitle="Your profile, appearance and privacy." />
+      <PageHeader title="Settings" subtitle="Your profile, account, appearance and privacy." />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="p-6 lg:col-span-1">
@@ -93,15 +105,54 @@ export function SettingsPage() {
             <h2 className="mt-4 font-display text-lg font-semibold text-ink">
               {displayName || 'Your profile'}
             </h2>
-            <Badge tone="accent" className="mt-3">
-              Personal workspace
+            {email && (
+              <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-muted">
+                <Mail size={12} className="text-ink-faint" />
+                {email}
+              </p>
+            )}
+            <Badge tone={user ? (isSupabaseConfigured ? 'green' : 'amber') : 'neutral'} className="mt-3">
+              {user
+                ? isSupabaseConfigured
+                  ? 'Account saved in Supabase'
+                  : 'Preview session'
+                : 'Guest workspace'}
             </Badge>
           </div>
-          <div className="mt-6 space-y-2 border-t border-white/[0.06] pt-5 text-sm">
+          <div className="mt-6 space-y-3 border-t border-white/[0.06] pt-5 text-sm">
             <div className="flex justify-between">
               <span className="text-ink-faint">Time zone</span>
               <span className="text-ink-muted">{timezone}</span>
             </div>
+
+            {user ? (
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-2 text-xs font-medium text-red-300 transition-colors hover:bg-red-400/20"
+              >
+                <LogOut size={14} />
+                Sign out
+              </button>
+            ) : (
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => openAccountModal('signin')}
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 py-2 text-xs font-medium text-ink hover:border-accent/40"
+                >
+                  <LogIn size={13} />
+                  Sign in
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAccountModal('signup')}
+                  className="rounded-xl bg-accent px-3 py-2 text-xs font-semibold text-navy-deep hover:brightness-110"
+                >
+                  Create account
+                </button>
+              </div>
+            )}
           </div>
         </Card>
 
@@ -126,6 +177,7 @@ export function SettingsPage() {
                   className={`${inputClass} w-full`}
                 />
               </div>
+              {profileError && <p className="text-xs text-red-300">{profileError}</p>}
               {profileSaved && <p className="text-xs text-accent">Profile saved.</p>}
               <button
                 type="submit"

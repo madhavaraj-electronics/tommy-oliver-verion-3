@@ -12,6 +12,7 @@ import {
   listProjects,
   updateProject as updateProjectRecord,
 } from '@/lib/projects';
+import { useAuth } from '@/context/AuthContext';
 import type { Project, ProjectInput } from '@/types';
 
 interface ProjectsContextValue {
@@ -27,6 +28,7 @@ interface ProjectsContextValue {
 const ProjectsContext = createContext<ProjectsContextValue | null>(null);
 
 export function ProjectsProvider({ children }: { children: ReactNode }) {
+  const { userId } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +48,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void refresh();
-  }, [refresh]);
+  }, [refresh, userId]);
 
   const createProject = useCallback(async (input: ProjectInput) => {
     const created = await createProjectRecord(input);

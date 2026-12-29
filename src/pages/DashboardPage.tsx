@@ -19,6 +19,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { sampleChat } from '@/data/samples';
+import { useAuth } from '@/context/AuthContext';
 import { useProjects } from '@/context/ProjectsContext';
 import { useWorkspace } from '@/context/WorkspaceContext';
 import { toISODate } from '@/lib/workspaceData';
@@ -31,9 +32,20 @@ const activityIcons = {
 };
 
 export function DashboardPage() {
+  const { displayName } = useAuth();
   const { projects } = useProjects();
   const { tasks, habits, notes, goals } = useWorkspace();
-  const today = toISODate(new Date());
+  const now = new Date();
+  const today = toISODate(now);
+  const hour = now.getHours();
+  const greetingPrefix =
+    hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const greetingName = displayName && displayName !== 'Guest' ? `, ${displayName}` : '';
+  const dateLabel = now.toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  });
   const todayTasks = tasks.filter((t) => t.dueDate === today && !t.done);
   const activeProjects = projects.filter((p) => p.status === 'active');
   const doneCount = tasks.filter((t) => t.done).length;
@@ -70,8 +82,8 @@ export function DashboardPage() {
   return (
     <div className="animate-fade-up">
       <PageHeader
-        title="Good morning, Alex"
-        subtitle="Tuesday, December 30 — here is your day at a glance."
+        title={`${greetingPrefix}${greetingName}`}
+        subtitle={`${dateLabel} — here is your day at a glance.`}
         actions={
           <Link
             to="/assistant"
